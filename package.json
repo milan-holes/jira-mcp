@@ -3,6 +3,9 @@
   "version": "1.0.0",
   "main": "server.js",
   "type": "module",
+  "bin": {
+    "run": "server.js"
+  },
   "scripts": {
     "inspector": "npx @modelcontextprotocol/inspector node ./server.js",
     "lint": "eslint .",
