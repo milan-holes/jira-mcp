@@ -1,7 +1,7 @@
 import { Buffer } from "buffer";
 
 class JiraClient {
-  constructor({ hostname, user, token, project, components, jql, accountId }) {
+  constructor({ hostname, user, token, project, components, jql, accountId, version, auth }) {
     this.hostname = hostname;
     this.user = user;
     this.token = token;
@@ -9,6 +9,45 @@ class JiraClient {
     this.components = components;
     this.jql = jql;
     this.accountId = accountId;
+    this.version = version || 3;
+    this.auth = auth || "basic";
+  }
+
+  async getData(path) {
+    const response = await this._fetch(
+      path,
+      { method: "GET" },
+    );
+    if (!response) {
+      throw new Error(`Failed to fetch data from Jira: ${path}`);
+    }
+    return response;
+  }
+
+  async postData(path, payload) {
+    const response = await this._fetch(
+      path,
+      { method: "POST",
+        body: JSON.stringify(payload),
+        headers: { "Content-Type": "application/json" } },
+    );
+    if (!response) {
+      throw new Error(`Failed to fetch data from Jira: ${path}`);
+    }
+    return response;
+  }
+
+  async putData(path, payload) {
+    const response = await this._fetch(
+      path,
+      { method: "PUT",
+        body: JSON.stringify(payload),
+        headers: { "Content-Type": "application/json" } },
+    );
+    if (!response) {
+      throw new Error(`Failed to fetch data from Jira: ${path}`);
+    }
+    return response;
   }
 
   async _fetch(path, options = {}) {
@@ -17,7 +56,7 @@ class JiraClient {
       {
         ...options,
         headers: {
-          Authorization: `Basic ${Buffer.from(`${this.user}:${this.token}`).toString("base64")}`,
+          Authorization: this.auth === "basic" ? `Basic ${Buffer.from(`${this.user}:${this.token}`).toString("base64")}` : `Bearer ${this.token}`,
           Accept: "application/json",
           ...(options.headers || {}),
         },
@@ -30,27 +69,16 @@ class JiraClient {
   }
 
   async openIssues() {
-    const path = `/rest/api/3/search?jql=project=${this.project} AND ${this.jql.unresolved}`;
-    return this._fetch(
-      path,
-      { method: "GET" },
-    );
+    return this.getData(`/rest/api/${this.version}/search?jql=project=${this.project} AND ${this.jql.unresolved}`);
   }
 
   async fetchIssue(key) {
-    const path = `/rest/api/3/issue/${key}`;
-    return this._fetch(
-      path,
-      { method: "GET" },
-    );
+    return this.getData(`/rest/api/${this.version}/issue/${key}`);
   }
 
   async fetchWorklogs(issueKey) {
-    const path = `/rest/api/3/issue/${issueKey}/worklog`;
-    const data = await this._fetch(
-      path,
-      { method: "GET" },
-    );
+    const data = await this.getData(`/rest/api/${this.version}/issue/${issueKey}/worklog`);
+
     if (!data || !data.worklogs) return null;
 
     // Sum timeSpentSeconds per author
@@ -73,20 +101,10 @@ class JiraClient {
   }
 
   async addWorklog(issueKey, hours) {
-    const path = `/rest/api/3/issue/${issueKey}/worklog`;
-    const body = JSON.stringify({
-      timeSpentSeconds: Math.round(hours * 3600),
-    });
-    const response = await fetch(
-      `${this.hostname}${path}`,
+    const response = await this.postData(
+      `/rest/api/${this.version}/issue/${issueKey}/worklog`,
       {
-        method: "POST",
-        headers: {
-          "Authorization": `Basic ${Buffer.from(`${this.user}:${this.token}`).toString("base64")}`,
-          "Accept": "application/json",
-          "Content-Type": "application/json",
-        },
-        body,
+        timeSpentSeconds: Math.round(hours * 3600),
       },
     );
     if (!response.ok) {
@@ -96,18 +114,10 @@ class JiraClient {
   }
 
   async assignToUser(issueKey, assignee) {
-    const path = `/rest/api/3/issue/${issueKey}/assignee`;
-
-    const response = await this._fetch(
-      path,
+    const response = await this.putData(
+      `/rest/api/${this.version}/issue/${issueKey}/assignee`,
       {
-        method: "PUT",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          key: assignee,
-        }),
+        key: assignee,
       },
     );
     if (!response.ok) {

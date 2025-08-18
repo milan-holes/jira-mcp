@@ -12,6 +12,8 @@ const jira = new JiraClient({
   token: process.env.JIRA_TOKEN,
   project: process.env.JIRA_PROJECT || null,
   components: process.env.JIRA_COMPONENTS?.split(",") || [],
+  version: process.env.JIRA_API_VERSION || 3,
+  auth: process.env.JIRA_AUTH_METHOD || "basic",
   jql: {
     unresolved: process.env.JIRA_JQL_UNRESOLVED || "resolution IS EMPTY",
   },
