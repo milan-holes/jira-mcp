@@ -4,7 +4,7 @@
   "main": "server.js",
   "type": "module",
   "bin": {
-    "run": "server.js"
+    "start": ".bin/server.js"
   },
   "scripts": {
     "inspector": "npx @modelcontextprotocol/inspector node ./server.js",
