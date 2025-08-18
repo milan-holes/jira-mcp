@@ -16,7 +16,9 @@ A collection of tools and a standalone server for managing Jira issues and autom
 - **jira_add_worklog**: Add a worklog to a Jira issue (track timespent on task).
 - **jira_assign_to**: Assign the given JIRA issue to the specified user. (**not working currently**)
 
-## Running as a Standalone MCP Server
+## Start MCP server
+
+### Running as a Standalone MCP Server
 
 1. **Install dependencies**:
 
@@ -37,7 +39,7 @@ A collection of tools and a standalone server for managing Jira issues and autom
    ```
    The MCP server will be available at `http://localhost:3000` by default.
 
-## Running in VS Code
+### Running in VS Code
 
 **Use the Command Palette** (`Ctrl+Shift+P` or `Cmd+Shift+P`) and search for MCP command:
 
@@ -51,3 +53,9 @@ A collection of tools and a standalone server for managing Jira issues and autom
   - JIRA_TOKEN
 
 More details can be found in the [official documentation](https://code.visualstudio.com/api/extension-guides/ai/mcp).
+
+### Running directly from github with npx
+
+```bash
+npx https://github.com/milan-holes/jira-mcp start
+```
